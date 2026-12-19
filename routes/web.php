@@ -12,6 +12,19 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+Route::get('/health', function () {
+    try {
+        DB::select('select 1');
+
+        return response()->json(['status' => 'ok'], 200);
+    } catch (\Throwable $exception) {
+        report($exception);
+
+        return response()->json(['status' => 'error'], 503);
+    }
+});
 
 Route::get('/', [WebsiteController::class, 'index'])->name('website.home');
 Route::get('/blog', [WebsiteController::class, 'blog'])->name('blog.index');
