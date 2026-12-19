@@ -1,6 +1,15 @@
 pipeline {
     agent any
 
+    parameters {
+        string(name: 'BACKEND_SSH_TARGET', defaultValue: '', description: 'Backend SSH target, for example ubuntu@10.0.0.20')
+        string(name: 'APP_BACKEND_URL', defaultValue: '', description: 'Backend public URL')
+        string(name: 'DB_HOST', defaultValue: '', description: 'RDS address')
+        string(name: 'DB_DATABASE', defaultValue: 'blogflow', description: 'RDS database name')
+        string(name: 'DB_USERNAME', defaultValue: 'blogflow', description: 'RDS username')
+        string(name: 'APP_URL', defaultValue: '', description: 'Frontend public URL')
+    }
+
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -34,24 +43,58 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sshagent(credentials: ['app-ssh-credential']) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no "$APP_BACKEND_HOST" \
-                          "sudo mkdir -p /opt/blogflow && sudo chown -R \$(id -u):\$(id -g) /opt/blogflow"
-                        rsync -az --delete \
-                          --exclude=.git --exclude=node_modules --exclude=vendor \
-                          --exclude=.env --exclude=.env.* \
-                          ./ "$APP_BACKEND_HOST:/opt/blogflow/"
-                        ssh -o StrictHostKeyChecking=no "$APP_BACKEND_HOST" \
-                          "cd /opt/blogflow && bash deploy/deploy.sh"
-                    '''
+                withCredentials([
+                    string(credentialsId: 'blogflow-db-password', variable: 'DB_PASSWORD'),
+                    string(credentialsId: 'blogflow-app-key', variable: 'APP_KEY')
+                ]) {
+                    sshagent(credentials: ['app-ssh-credential']) {
+                        sh '''
+                            test -n "$BACKEND_SSH_TARGET"
+                            ssh -o StrictHostKeyChecking=no "$BACKEND_SSH_TARGET" \
+                              "sudo mkdir -p /opt/blogflow && sudo chown -R \$(id -u):\$(id -g) /opt/blogflow"
+                            python3 - <<'PY'
+import os
+
+values = {
+    "APP_NAME": "BlogFlow",
+    "APP_ENV": "production",
+    "APP_KEY": os.environ["APP_KEY"],
+    "APP_DEBUG": "false",
+    "APP_URL": os.environ["APP_URL"],
+    "LOG_CHANNEL": "stack",
+    "LOG_LEVEL": "error",
+    "DB_CONNECTION": "mysql",
+    "DB_HOST": os.environ["DB_HOST"],
+    "DB_PORT": "3306",
+    "DB_DATABASE": os.environ["DB_DATABASE"],
+    "DB_USERNAME": os.environ["DB_USERNAME"],
+    "DB_PASSWORD": os.environ["DB_PASSWORD"],
+    "CACHE_STORE": "database",
+    "SESSION_DRIVER": "database",
+    "QUEUE_CONNECTION": "database",
+}
+
+with open(".env.deploy", "w", encoding="utf-8") as env_file:
+    for key, value in values.items():
+        env_file.write(f"{key}={value}\n")
+PY
+                            rsync -az --delete \
+                              --exclude=.git --exclude=node_modules --exclude=vendor \
+                              --exclude=.env --exclude=.env.* \
+                              ./ "$BACKEND_SSH_TARGET:/opt/blogflow/"
+                            scp .env.deploy "$BACKEND_SSH_TARGET:/opt/blogflow/.env"
+                            rm -f .env.deploy
+                            ssh -o StrictHostKeyChecking=no "$BACKEND_SSH_TARGET" \
+                              "cd /opt/blogflow && bash deploy/install-service.sh"
+                        '''
+                    }
                 }
             }
         }
 
         stage('Smoke test') {
             steps {
-                sh 'curl --fail --show-error --silent "$APP_BACKEND_URL/health"'
+                sh 'test -n "$APP_BACKEND_URL"; curl --fail --show-error --silent "$APP_BACKEND_URL/health"'
             }
         }
     }
