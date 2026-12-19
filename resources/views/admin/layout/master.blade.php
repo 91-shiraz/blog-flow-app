@@ -33,7 +33,7 @@
         <div class="sidebar-overlay"></div>
 
         <aside class="sidebar">
-            <a href="{{ route('admin.dashboard') }}" class="sidebar-logo">BlogFlow</a>
+            <a href="{{ route('website.home') }}" class="sidebar-logo">BlogFlow</a>
             <div class="sidebar-section-title">Main</div>
             <ul class="sidebar-nav">
                 <li><a href="{{ route('admin.dashboard') }}"
