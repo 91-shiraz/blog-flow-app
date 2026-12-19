@@ -53,7 +53,7 @@ pipeline {
                         sh '''
                             test -n "$BACKEND_SSH_TARGET"
                             ssh -o StrictHostKeyChecking=no "$BACKEND_SSH_TARGET" \
-                              "sudo mkdir -p /opt/blogflow && sudo chown -R \$(id -u):\$(id -g) /opt/blogflow"
+                              "sudo mkdir -p /opt/blogflow && sudo chown -R ubuntu:ubuntu /opt/blogflow"
                             python3 - <<'PY'
 import os
 
