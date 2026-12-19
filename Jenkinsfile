@@ -78,11 +78,11 @@ with open(".env.deploy", "w", encoding="utf-8") as env_file:
     for key, value in values.items():
         env_file.write(f"{key}={value}\n")
 PY
-                            rsync -az --delete \
+                            RSYNC_RSH="ssh -o StrictHostKeyChecking=no" rsync -az --delete \
                               --exclude=.git --exclude=node_modules --exclude=vendor \
                               --exclude=.env --exclude=.env.* \
                               ./ "$BACKEND_SSH_TARGET:/opt/blogflow/"
-                            scp .env.deploy "$BACKEND_SSH_TARGET:/opt/blogflow/.env"
+                            scp -o StrictHostKeyChecking=no .env.deploy "$BACKEND_SSH_TARGET:/opt/blogflow/.env"
                             rm -f .env.deploy
                             ssh -o StrictHostKeyChecking=no "$BACKEND_SSH_TARGET" \
                               "cd /opt/blogflow && bash deploy/install-service.sh"
