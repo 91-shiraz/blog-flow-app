@@ -78,7 +78,7 @@ values = {
 
 with open(".env.deploy", "w", encoding="utf-8") as env_file:
     for key, value in values.items():
-        env_file.write(f"{key}={value}\n")
+        env_file.write(f"{key}={value}" + "\\n")
 PY
                             RSYNC_RSH="ssh -o StrictHostKeyChecking=no" rsync -az --delete \
                               --exclude=.git --exclude=node_modules --exclude=vendor \
