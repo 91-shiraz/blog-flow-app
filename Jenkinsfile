@@ -2,12 +2,12 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'BACKEND_SSH_TARGET', defaultValue: 'ubuntu@13.213.59.219', description: 'Backend SSH target')
-        string(name: 'APP_BACKEND_URL', defaultValue: 'http://13.213.59.219:8000', description: 'Backend public URL')
+        string(name: 'BACKEND_SSH_TARGET', defaultValue: 'ubuntu@47.128.241.111', description: 'Backend SSH target')
+        string(name: 'APP_BACKEND_URL', defaultValue: 'http://47.128.241.111:8000', description: 'Backend public URL')
         string(name: 'DB_HOST', defaultValue: 'blogflow-dev-rds.cr0kue8sihc2.ap-southeast-1.rds.amazonaws.com', description: 'RDS address')
         string(name: 'DB_DATABASE', defaultValue: 'blogflow', description: 'RDS database name')
         string(name: 'DB_USERNAME', defaultValue: 'blogflow', description: 'RDS username')
-        string(name: 'APP_URL', defaultValue: 'http://13.212.218.156', description: 'Frontend public URL')
+        string(name: 'APP_URL', defaultValue: 'http://13.212.74.164', description: 'Frontend public URL')
     }
 
     options {
