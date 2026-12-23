@@ -19,6 +19,16 @@ BlogFlow is a Laravel-based blogging platform with a public reading experience a
 - Spatie Laravel Permission
 - Vite, Bootstrap 5, and Chart.js
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User / Browser] -->|HTTP| W[Nginx Frontend]
+    W -->|reverse proxy| L[Laravel Application]
+    L --> DB[(MySQL / RDS)]
+    L --> FS[(Storage / Uploads)]
+```
+
 ## Local Development
 
 ### Prerequisites
